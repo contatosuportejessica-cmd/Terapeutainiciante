@@ -179,6 +179,10 @@ img{max-width:100%}
 }
 .tab svg{width:22px; height:22px}
 .tab.active{color:var(--brand)}
+/* na demonstração a barra mostra os 7 menus: itens mais compactos para caberem sem apertar */
+body.demo-mode .tabbar{padding-left:2px; padding-right:2px}
+body.demo-mode .tab{font-size:.6rem; letter-spacing:-.01em; padding:7px 0 5px; min-width:0}
+body.demo-mode .tab svg{width:20px; height:20px}
 @media (prefers-color-scheme: dark){ .tab.active{color:var(--brand2)} }
 
 /* ---------- generic ---------- */
@@ -1752,19 +1756,30 @@ maybeShowInstallHint();
 /* =====================================================================
    MODO DEMONSTRAÇÃO — a "casca" do aplicativo para as páginas de vendas.
    Abra o aplicativo com ?demo=1 no fim do link (ex.: index.html?demo=1)
-   e ele mostra só a amostra visual: Início, Biblioteca e Vídeos, com a
-   cara do app completo, mas sem nenhuma função real (nada abre, salva
-   ou executa). Depois de 3 trocas de aba — ou ao tocar num card da
-   Biblioteca ou num vídeo — aparece o pop-up de compra.
+   e ele mostra só a amostra visual, com a cara do app completo, mas
+   sem nenhuma função real (nada abre, salva ou executa). Todos os 7
+   menus aparecem na barra inferior e no menu lateral; só Início,
+   Biblioteca e Vídeos navegam — tocar em Ferramentas, Fichas, Buscar
+   ou Favoritos abre o pop-up de compra. Depois de 3 trocas de aba —
+   ou ao tocar num card da Biblioteca ou num vídeo — também aparece
+   o pop-up de compra.
    Sem o ?demo=1, o aplicativo completo abre normalmente, sem limite.
    ===================================================================== */
 var DEMO_CHECKOUT_URL = "#"; /* ← JÉSSICA: cole aqui o link do seu checkout do Terapeuta Iniciante (é o destino do botão do pop-up) */
 var DEMO_LIMIT = 3; /* trocas de aba até o pop-up de compra aparecer */
 var DEMO_MODE = /[?&]demo(=|&|$)/.test(location.search) || /(^|[#&])demo(=|&|$)/.test(location.hash);
+/* Todos os 7 menus do aplicativo aparecem na demonstração.
+   Só Início, Biblioteca e Vídeos navegam; os demais (Ferramentas,
+   Fichas, Buscar e Favoritos) existem no menu, mas ao tocar neles
+   aparece o pop-up de compra. */
 var DEMO_TABS = [
   {id: 'inicio', label: 'Início', icon: 'home'},
   {id: 'biblioteca', label: 'Biblioteca', icon: 'book'},
-  {id: 'videos', label: 'Vídeos', icon: 'play'}
+  {id: 'ferramentas', label: 'Ferramentas', icon: 'tools', locked: true},
+  {id: 'fichas', label: 'Fichas', icon: 'ficha', locked: true},
+  {id: 'videos', label: 'Vídeos', icon: 'play'},
+  {id: 'buscar', label: 'Buscar', icon: 'search', locked: true},
+  {id: 'favoritos', label: 'Favoritos', icon: 'heart', locked: true}
 ];
 var demoTab = 'inicio';
 var demoNavCount = 0;
@@ -1859,10 +1874,10 @@ function demoViewVideos(){
 function demoRender(){
   const side = document.getElementById('demoSideNav');
   if (side) side.innerHTML = DEMO_TABS.map(n =>
-    '<button class="side-link' + (demoTab === n.id ? ' active' : '') + '" onclick="demoGo(\'' + n.id + '\')">' + I[n.icon] + esc(n.label) + '</button>').join('');
+    '<button class="side-link' + (demoTab === n.id ? ' active' : '') + '" onclick="' + (n.locked ? 'showDemoPopup()' : 'demoGo(\'' + n.id + '\')') + '">' + I[n.icon] + esc(n.label) + '</button>').join('');
   const tb = document.getElementById('demoTabbar');
   if (tb) tb.innerHTML = DEMO_TABS.map(n =>
-    '<button class="tab' + (demoTab === n.id ? ' active' : '') + '" onclick="demoGo(\'' + n.id + '\')" aria-label="' + esc(n.label) + '">' + I[n.icon] + esc(n.label) + '</button>').join('');
+    '<button class="tab' + (demoTab === n.id ? ' active' : '') + '" onclick="' + (n.locked ? 'showDemoPopup()' : 'demoGo(\'' + n.id + '\')') + '" aria-label="' + esc(n.label) + '">' + I[n.icon] + esc(n.label) + '</button>').join('');
   const view = document.getElementById('demoView');
   if (!view) return;
   view.innerHTML = demoTab === 'biblioteca' ? demoViewBiblioteca()
@@ -1887,7 +1902,11 @@ function buildDemoRoot(){
       '<div class="main">' +
         '<header class="topbar"><div class="topbar-in">' +
           '<div class="brand">' + mark + brandTxt + '</div>' +
-          '<div class="top-actions"><span class="demo-badge" style="align-self:center">Demonstração</span></div>' +
+          '<div class="top-actions">' +
+            '<button class="icon-btn" onclick="showDemoPopup()" aria-label="Buscar">' + I.search + '</button>' +
+            '<button class="icon-btn" onclick="showDemoPopup()" aria-label="Favoritos">' + I.heart + '</button>' +
+            '<span class="demo-badge" style="align-self:center">Demonstração</span>' +
+          '</div>' +
         '</div></header>' +
         '<div class="wrap" id="demoView"></div>' +
       '</div>' +
