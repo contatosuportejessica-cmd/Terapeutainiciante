@@ -593,6 +593,39 @@ img{max-width:100%}
 .vid-desc{font-size:.86rem; color:var(--muted); line-height:1.5; margin:0}
 .vid-info .vid-stop{align-self:flex-start; margin-top:8px}
 
+/* ---------- fichas salvas ---------- */
+.saved-note{
+  display:flex; gap:10px; align-items:flex-start; margin-top:14px;
+  background:var(--surface2); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:12px 14px; font-size:.88rem; line-height:1.55; color:var(--ink2);
+}
+.saved-note svg{width:19px; height:19px; flex:0 0 19px; color:var(--gold); margin-top:1px}
+.saved-note b{color:var(--ink)}
+.saved-grid{display:grid; grid-template-columns:1fr; gap:14px; margin-top:6px}
+@media (min-width:640px){ .saved-grid{grid-template-columns:1fr 1fr} }
+.saved-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm); padding:16px; display:flex; flex-direction:column; gap:7px;
+}
+.saved-card .sc-top{display:flex; align-items:flex-start; gap:10px}
+.saved-card .sc-ic{
+  width:38px; height:38px; flex:0 0 38px; border-radius:11px;
+  background:var(--surface2); color:var(--brand);
+  display:flex; align-items:center; justify-content:center;
+}
+.saved-card .sc-ic svg{width:20px; height:20px}
+.saved-card b{font-size:1rem; line-height:1.3}
+.saved-card .sc-vol{font-size:.78rem; font-weight:700; color:var(--gold); letter-spacing:.02em}
+.saved-card .sc-meta{font-size:.82rem; color:var(--muted); line-height:1.5; margin:0}
+.saved-card .ficha-prog{margin-top:2px}
+.saved-card .sc-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+.saved-card .sc-actions .btn{flex:1 1 auto; justify-content:center}
+.saved-empty{
+  border:1.5px dashed var(--line2); border-radius:var(--r-lg); padding:18px;
+  color:var(--muted); font-size:.9rem; line-height:1.6; margin-top:6px; background:var(--surface);
+}
+.saved-empty b{color:var(--ink2)}
+
 .footer-note{
   margin-top:38px; padding:18px; border-radius:var(--r-md); background:var(--surface);
   border:1px solid var(--line); color:var(--muted); font-size:.85rem; line-height:1.6;
@@ -667,6 +700,8 @@ const I = {
   chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
   arrowL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.4 0-1.8l-11-7.2c-.7-.4-1.6.1-1.6.9Z"/></svg>',
   eraser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>',
@@ -733,7 +768,8 @@ const state = {
   videoFilter: 'todos', playingVideo: null,
   searchQuery: '',
   favs: new Set(), done: new Set(),
-  lastUid: null, fsIdx: 1, fichaVals: {}
+  lastUid: null, fsIdx: 1, fichaVals: {},
+  savedFichas: [], editingSid: null, confirmDelSid: null
 };
 const FS = ['0.98rem', '1.06rem', '1.17rem', '1.3rem'];
 
@@ -791,7 +827,15 @@ function openItem(uid){
   state.lastUid = uid;
   push('reader', uid);
 }
-function openFicha(uid){ push('ficha', uid); }
+function openFicha(uid){ state.editingSid = null; state.confirmDelSid = null; push('ficha', uid); }
+function openSavedFicha(sid){
+  const rec = state.savedFichas.find(r => r.sid === sid);
+  if (!rec) return;
+  state.fichaVals[rec.uid] = Object.assign({}, rec.vals);
+  state.editingSid = sid;
+  state.confirmDelSid = null;
+  push('ficha', rec.uid);
+}
 
 function render(){
   buildNav();
@@ -1031,9 +1075,40 @@ function viewFerramentas(){
 function toolFilter(id){ state.toolFilter = id; render(); }
 function toolSearch(val){ state.toolQuery = val; const el = document.activeElement; const pos = el && el.selectionStart; render(); const n = document.querySelector('.search-box input'); if (n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} } }
 
+function savedFichaCard(rec){
+  const it = BYUID[rec.uid];
+  if (!it) return '';
+  const total = it.fichaFields.length;
+  const filled = it.fichaFields.filter((f, i) => (rec.vals[i] || '').trim()).length;
+  const pct = total ? Math.round(filled / total * 100) : 0;
+  const d = new Date(rec.updatedAt);
+  const when = d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+  let actions;
+  if (state.confirmDelSid === rec.sid){
+    actions = '<span style="flex:1 1 100%;font-size:.85rem;color:var(--ink2)">Excluir esta ficha salva?</span>' +
+      '<button class="btn small" style="background:#b3352c;color:#fff" onclick="deleteSavedFicha(\'' + rec.sid + '\')">Sim, excluir</button>' +
+      '<button class="btn ghost small" onclick="cancelDeleteSaved()">Cancelar</button>';
+  } else {
+    actions = '<button class="btn gold small" onclick="openSavedFicha(\'' + rec.sid + '\')">' + I.ficha + ' Continuar editando</button>' +
+      '<button class="btn small" onclick="downloadSavedFicha(\'' + rec.sid + '\')">' + I.download + ' Baixar</button>' +
+      '<button class="btn ghost small" onclick="askDeleteSaved(\'' + rec.sid + '\')" aria-label="Excluir ficha salva">' + I.trash + '</button>';
+  }
+  return '<article class="saved-card"><div class="sc-top"><span class="sc-ic">' + I.ficha + '</span>' +
+    '<span style="min-width:0"><b>' + esc(it.fichaTitle || it.name) + '</b><br><span class="sc-vol">' + esc(it.volTitle) + '</span></span></div>' +
+    '<p class="sc-meta">' + filled + ' de ' + total + ' campos preenchidos · salva neste aparelho, atualizada em ' + when + '</p>' +
+    '<span class="ficha-prog"><i style="width:' + pct + '%"></i></span>' +
+    '<div class="sc-actions">' + actions + '</div></article>';
+}
 function viewFichas(){
-  let h = '<h2 class="section-title" style="margin-top:22px">Fichas preenchíveis</h2>' +
-    '<p class="section-sub">' + FICHAS.length + ' fichas dos volumes, prontas para preencher aqui no aplicativo. Ao terminar, baixe a ficha em arquivo para guardar ou imprimir.</p>';
+  let h = '<h2 class="section-title" style="margin-top:22px">Fichas salvas</h2>' +
+    '<p class="section-sub">As fichas que você salvou ficam guardadas aqui, neste aparelho. Abra uma para continuar editando, salve de novo e baixe quando quiser.</p>';
+  if (state.savedFichas.length){
+    h += '<div class="saved-grid">' + state.savedFichas.map(savedFichaCard).join('') + '</div>';
+  } else {
+    h += '<div class="saved-empty"><b>Nenhuma ficha salva ainda.</b><br>Abra uma ficha abaixo, preencha e toque em <b>Salvar ficha</b> — ela aparece aqui para você continuar depois.</div>';
+  }
+  h += '<h2 class="section-title" style="margin-top:30px">Fichas preenchíveis</h2>' +
+    '<p class="section-sub">' + FICHAS.length + ' fichas dos volumes, prontas para preencher aqui no aplicativo. Salve para continuar depois ou baixe em arquivo para guardar e imprimir.</p>';
   let lastVol = '';
   FICHAS.forEach(it => {
     if (it.volTitle !== lastVol){ lastVol = it.volTitle; h += '<div class="group-label">' + esc(lastVol) + '</div><div class="item-grid">'; }
@@ -1065,6 +1140,22 @@ const VIDEOS = [
   {id: 'CzG8VZJvfuY', theme: 'linguagem', title: 'Webseminário — Comunicação não violenta no cotidiano em saúde', channel: 'Saúde Digital UFSC', desc: 'A CNV aplicada ao dia a dia em saúde: escuta empática, prevenção de conflitos e relações de trabalho mais colaborativas.'},
   {id: '1XHu2rHjlVQ', theme: 'auto', title: 'Autocompaixão e Mindfulness: Como Cuidar do seu Bem-Estar Emocional [Ep. 087]', channel: 'Eslen Podcast', desc: 'Conversa com a psicóloga Aline Sampaio sobre autocompaixão e atenção plena — a base das ferramentas de autoaplicação da coleção.'}
 ];
+const VIDVOL = {manual: 'manual', escuta: 'manual', ansiedade: 'ansiedade', pensamentos: 'pensamentos', linguagem: 'linguagem', auto: 'autoaplicacao'};
+function vidThumbErr(img){
+  const step = img.getAttribute('data-fb') || '0';
+  if (step === '0'){
+    /* a capa local não carregou (ex.: publicação só com o index.html): busca a capa oficial do YouTube */
+    img.setAttribute('data-fb', '1');
+    img.src = img.getAttribute('data-yt');
+  } else if (step === '1'){
+    /* último recurso: a arte do volume, para o card nunca ficar sem capa */
+    img.setAttribute('data-fb', '2');
+    const vol = img.getAttribute('data-vol');
+    if (vol) img.src = vol; else img.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+  }
+}
 function videoThemeLabel(id){
   const t = VIDEO_THEMES.find(t => t.id === id);
   return t ? t.label : '';
@@ -1086,7 +1177,7 @@ function vidCard(v){
   if (playing){
     media = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0" title="' + esc(v.title) + '" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   } else {
-    media = '<img src="assets/vid-' + v.id + '.jpg" alt="Miniatura do vídeo ' + esc(v.title) + '" loading="lazy">' +
+    media = '<img src="assets/vid-' + v.id + '.jpg" data-yt="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" data-vol="' + (VOLIMG[VIDVOL[v.theme]] || '') + '" onerror="vidThumbErr(this)" alt="Capa do vídeo ' + esc(v.title) + '" loading="lazy">' +
       '<span class="vid-theme">' + esc(videoThemeLabel(v.theme)) + '</span>' +
       '<button class="vid-play" onclick="playVideo(\'' + v.id + '\')" aria-label="Assistir aqui: ' + esc(v.title) + '"><span class="vp-btn">' + I.play + '</span></button>';
   }
@@ -1121,6 +1212,13 @@ function viewFicha(uid){
   h += '<div class="ficha-progress"><span class="fp-txt" id="fpTxt">' + filled + ' de ' + total + ' campos preenchidos</span>' +
     '<span class="fp-bar"><i id="fpBar" style="width:' + pct + '%"></i></span>' +
     '<span class="tag gold" id="fpPct">' + pct + '%</span></div>';
+  const editingRec = state.editingSid ? state.savedFichas.find(r => r.sid === state.editingSid && r.uid === uid) : null;
+  if (editingRec){
+    const d = new Date(editingRec.updatedAt);
+    h += '<div class="saved-note">' + I.save + '<span>Você está editando uma <b>ficha salva</b> (atualizada em ' +
+      d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) +
+      '). Toque em <b>Salvar alterações</b> para guardar as mudanças nesta mesma ficha.</span></div>';
+  }
   h += '<div class="ficha-layout">';
   /* formulário */
   h += '<div class="ficha-form-card"><p class="ff-hint">Escreva nos campos abaixo e acompanhe na prévia como a ficha está ficando — ela se atualiza enquanto você digita.</p>';
@@ -1132,11 +1230,12 @@ function viewFicha(uid){
   });
   h += '</form>';
   h += '<div class="reader-actions" style="margin:4px 0 0">' +
-    '<button class="btn gold" onclick="openPreview()">' + I.eye + ' Ver prévia</button>' +
+    '<button class="btn gold" onclick="saveFicha(\'' + uid + '\')">' + I.save + (editingRec ? ' Salvar alterações' : ' Salvar ficha') + '</button>' +
+    '<button class="btn" onclick="openPreview()">' + I.eye + ' Ver prévia</button>' +
     '<button class="btn" onclick="downloadFicha(\'' + uid + '\')">' + I.download + ' Baixar ficha</button>' +
     '<button class="btn ghost" onclick="clearFicha(\'' + uid + '\')">' + I.eraser + ' Limpar campos</button>' +
     '<button class="btn ghost" onclick="openItem(\'' + uid + '\')">Ver a ferramenta</button></div>';
-  h += '<p class="ff-note">O arquivo baixado é um texto simples (.txt) com tudo o que você escreveu — fácil de guardar, imprimir ou colar onde preferir.</p></div>';
+  h += '<p class="ff-note">Salvar guarda a ficha aqui no aplicativo, neste aparelho, para você continuar editando depois — ela fica em <b>Fichas salvas</b>, no topo da aba Fichas. O arquivo baixado é um texto simples (.txt) com tudo o que você escreveu — fácil de guardar, imprimir ou colar onde preferir.</p></div>';
   /* prévia ao vivo */
   h += '<div class="pv-wrap" id="pvWrap" onclick="if(event.target===this)closePreview()">' +
     '<div class="pv-head-row">' + I.eye + '<b>Prévia da ficha</b>' +
@@ -1200,9 +1299,60 @@ function clearFicha(uid){
   render();
   toast('Campos limpos.');
 }
-function downloadFicha(uid){
+/* ---------- fichas salvas (guardadas neste aparelho) ---------- */
+const SAVED_FICHAS_KEY = 'ti_fichas_salvas_v1';
+function loadSavedFichas(){
+  try {
+    const raw = localStorage.getItem(SAVED_FICHAS_KEY);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr)) state.savedFichas = arr.filter(r => r && r.sid && BYUID[r.uid] && r.vals);
+  } catch(e){ state.savedFichas = []; }
+}
+function persistSavedFichas(){
+  try { localStorage.setItem(SAVED_FICHAS_KEY, JSON.stringify(state.savedFichas)); }
+  catch(e){ toast('Não foi possível guardar neste aparelho. Baixe a ficha para não perder o preenchimento.'); }
+}
+function saveFicha(uid){
   const it = BYUID[uid];
+  if (!it) return;
   const vals = state.fichaVals[uid] || {};
+  const filled = it.fichaFields.filter((f, i) => (vals[i] || '').trim()).length;
+  if (!filled){ toast('Escreva em pelo menos um campo antes de salvar a ficha.'); return; }
+  const now = Date.now();
+  const rec = state.editingSid ? state.savedFichas.find(r => r.sid === state.editingSid && r.uid === uid) : null;
+  if (rec){
+    rec.vals = Object.assign({}, vals);
+    rec.updatedAt = now;
+    persistSavedFichas();
+    render();
+    toast('Alterações salvas nesta ficha.');
+    return;
+  }
+  const sid = 'sf' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  state.savedFichas.unshift({sid: sid, uid: uid, vals: Object.assign({}, vals), createdAt: now, updatedAt: now});
+  state.editingSid = sid;
+  persistSavedFichas();
+  render();
+  toast('Ficha salva! Ela fica em “Fichas salvas”, no topo da aba Fichas.');
+}
+function askDeleteSaved(sid){ state.confirmDelSid = sid; render(); }
+function cancelDeleteSaved(){ state.confirmDelSid = null; render(); }
+function deleteSavedFicha(sid){
+  state.savedFichas = state.savedFichas.filter(r => r.sid !== sid);
+  if (state.editingSid === sid) state.editingSid = null;
+  state.confirmDelSid = null;
+  persistSavedFichas();
+  render();
+  toast('Ficha salva excluída.');
+}
+function downloadSavedFicha(sid){
+  const rec = state.savedFichas.find(r => r.sid === sid);
+  if (rec) downloadFicha(rec.uid, rec.vals);
+}
+function downloadFicha(uid, valsOverride){
+  const it = BYUID[uid];
+  const vals = valsOverride || state.fichaVals[uid] || {};
   const lines = [];
   lines.push((it.fichaTitle || it.name).toUpperCase());
   lines.push(it.volTitle + ' · Coleção Terapeuta Iniciante');
@@ -1370,6 +1520,7 @@ function fsStep(d){
 /* ================= boot ================= */
 document.getElementById('topSearch').addEventListener('click', () => go('buscar'));
 document.getElementById('topFav').addEventListener('click', () => go('favoritos'));
+loadSavedFichas();
 render();
 </script>
 </body>
