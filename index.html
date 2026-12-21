@@ -729,14 +729,6 @@ body.demo-mode .toast{display:none !important}
 .demo-popup .dp-ic svg{width:29px; height:29px}
 .demo-popup h2{margin:10px 0 8px; font-size:1.5rem; line-height:1.2}
 .demo-popup p{margin:0 0 20px; color:#ddd2f8; font-size:.94rem; line-height:1.6}
-.demo-popup .dp-close{
-  position:absolute; top:10px; right:10px;
-  background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.18); color:#efe9ff;
-}
-.demo-popup .dp-continue{
-  margin-top:14px; padding:8px 10px; min-height:44px;
-  color:#cfc2f2; font-size:.88rem; font-weight:600; text-decoration:underline;
-}
 .demo-badge{
   display:inline-flex; align-items:center; padding:5px 11px; border-radius:99px;
   background:var(--gold-soft); color:var(--gold-ink);
@@ -794,13 +786,11 @@ body.demo-mode .toast{display:none !important}
 
 <div class="demo-popup-overlay" id="demoPopup" role="dialog" aria-modal="true" aria-labelledby="demoPopupTitle">
   <div class="demo-popup">
-    <button class="icon-btn dp-close" onclick="closeDemoPopup()" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <span class="dp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/></svg></span>
     <span class="tag gold">Demonstração</span>
-    <h2 id="demoPopupTitle">Gostou do que viu?</h2>
-    <p>Compre o Terapeuta Iniciante para liberar todas as funções e conhecer o aplicativo por completo: os 7 volumes, as ferramentas, as fichas preenchíveis e os vídeos de estudo — tudo liberado, sem limites.</p>
-    <a class="btn gold block" id="demoBuyBtn" href="https://oferta.turboapps.online/#oferta" target="_top" rel="noopener">Liberar o aplicativo completo</a>
-    <button class="dp-continue" onclick="closeDemoPopup()">Continuar na demonstração</button>
+    <h2 id="demoPopupTitle">Essa função faz parte do aplicativo completo</h2>
+    <p>Você está na demonstração do Terapeuta Iniciante. Para liberar todas as funções — os 7 volumes, as ferramentas, as fichas preenchíveis e os vídeos de estudo — é preciso comprar o aplicativo.</p>
+    <button class="btn gold block" onclick="closeDemoPopup()">OK</button>
   </div>
 </div>
 
@@ -1760,18 +1750,19 @@ maybeShowInstallHint();
    sem nenhuma função real (nada abre, salva ou executa). Todos os 7
    menus aparecem na barra inferior e no menu lateral; só Início,
    Biblioteca e Vídeos navegam — tocar em Ferramentas, Fichas, Buscar
-   ou Favoritos abre o pop-up de compra. Depois de 3 trocas de aba —
+   ou Favoritos abre o pop-up de aviso. Depois de 3 trocas de aba —
    ou ao tocar num card da Biblioteca ou num vídeo — também aparece
-   o pop-up de compra.
+   o pop-up de aviso: ele só avisa que é preciso comprar o aplicativo
+   para liberar tudo e tem um único botão OK, que fecha o pop-up.
+   Nenhum botão do pop-up leva a outra página.
    Sem o ?demo=1, o aplicativo completo abre normalmente, sem limite.
    ===================================================================== */
-var DEMO_SALES_URL = "https://oferta.turboapps.online/#oferta"; /* destino do botão de compra do pop-up: a seção final da oferta (#oferta) na página de vendas do Turbo Apps — a pessoa vê todos os entregáveis do pack, o preço e clica em comprar lá; só então vai ao checkout (Kiwify). NÃO é link direto de checkout. */
-var DEMO_LIMIT = 3; /* trocas de aba até o pop-up de compra aparecer */
+var DEMO_LIMIT = 3; /* trocas de aba até o pop-up de aviso aparecer */
 var DEMO_MODE = /[?&]demo(=|&|$)/.test(location.search) || /(^|[#&])demo(=|&|$)/.test(location.hash);
 /* Todos os 7 menus do aplicativo aparecem na demonstração.
    Só Início, Biblioteca e Vídeos navegam; os demais (Ferramentas,
    Fichas, Buscar e Favoritos) existem no menu, mas ao tocar neles
-   aparece o pop-up de compra. */
+   aparece o pop-up de aviso. */
 var DEMO_TABS = [
   {id: 'inicio', label: 'Início', icon: 'home'},
   {id: 'biblioteca', label: 'Biblioteca', icon: 'book'},
@@ -1916,8 +1907,6 @@ function buildDemoRoot(){
 }
 if (DEMO_MODE){
   document.body.classList.add('demo-mode');
-  const buyBtn = document.getElementById('demoBuyBtn');
-  if (buyBtn && DEMO_SALES_URL) buyBtn.setAttribute('href', DEMO_SALES_URL);
   buildDemoRoot();
   demoRender();
   document.getElementById('demoPopup').addEventListener('click', e => {
