@@ -799,7 +799,7 @@ body.demo-mode .toast{display:none !important}
     <span class="tag gold">Demonstração</span>
     <h2 id="demoPopupTitle">Gostou do que viu?</h2>
     <p>Compre o Terapeuta Iniciante para liberar todas as funções e conhecer o aplicativo por completo: os 7 volumes, as ferramentas, as fichas preenchíveis e os vídeos de estudo — tudo liberado, sem limites.</p>
-    <a class="btn gold block" id="demoBuyBtn" href="#" target="_top" rel="noopener">Liberar o aplicativo completo</a>
+    <a class="btn gold block" id="demoBuyBtn" href="https://oferta.turboapps.online/#oferta" target="_top" rel="noopener">Liberar o aplicativo completo</a>
     <button class="dp-continue" onclick="closeDemoPopup()">Continuar na demonstração</button>
   </div>
 </div>
@@ -1765,7 +1765,7 @@ maybeShowInstallHint();
    o pop-up de compra.
    Sem o ?demo=1, o aplicativo completo abre normalmente, sem limite.
    ===================================================================== */
-var DEMO_CHECKOUT_URL = "#"; /* ← JÉSSICA: cole aqui o link do seu checkout do Terapeuta Iniciante (é o destino do botão do pop-up) */
+var DEMO_SALES_URL = "https://oferta.turboapps.online/#oferta"; /* destino do botão de compra do pop-up: a seção final da oferta (#oferta) na página de vendas do Turbo Apps — a pessoa vê todos os entregáveis do pack, o preço e clica em comprar lá; só então vai ao checkout (Kiwify). NÃO é link direto de checkout. */
 var DEMO_LIMIT = 3; /* trocas de aba até o pop-up de compra aparecer */
 var DEMO_MODE = /[?&]demo(=|&|$)/.test(location.search) || /(^|[#&])demo(=|&|$)/.test(location.hash);
 /* Todos os 7 menus do aplicativo aparecem na demonstração.
@@ -1917,7 +1917,7 @@ function buildDemoRoot(){
 if (DEMO_MODE){
   document.body.classList.add('demo-mode');
   const buyBtn = document.getElementById('demoBuyBtn');
-  if (buyBtn && DEMO_CHECKOUT_URL && DEMO_CHECKOUT_URL !== '#') buyBtn.setAttribute('href', DEMO_CHECKOUT_URL);
+  if (buyBtn && DEMO_SALES_URL) buyBtn.setAttribute('href', DEMO_SALES_URL);
   buildDemoRoot();
   demoRender();
   document.getElementById('demoPopup').addEventListener('click', e => {
